@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="shortcut icon" href="%PUBLIC_URL%/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>React App</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="./js1.js"></script>
+    <script src="./js2.js"></script>
+    <script>
+      test();
+      // function _defineProperties(target, props) { 
+      //   for(var i = 0; i < props.length; i++){
+      //     var descriptpr = props[i];
+      //     descriptpr.enumerable = descriptpr.enumerable || false;
+      //     descriptpr.configurable = true;
+      //     if ("value" in descriptpr) descriptpr.writable = true;
+      //     Object.defineProperty(target,descriptpr.key,descriptpr)
+      //   }
+      // }
+      // var _createClass = function(){
+      //   return function(Constructor, protoProps, staticProps) { 
+      //     if (protoProps) _defineProperties(Constructor.prototype, protoProps);
+      //     return Constructor;
+      //   }
+      // }();
+
+      // function Animal(name) {
+      //   this.name = name;
+      // }
+      // Animal.prototype.sayHello = function() {
+      //   console.log("hello 你好");
+      // };
+      // function Dog(name) {
+      //   Animal.call(this, name);
+      // }
+      // _createClass(Dog, [{
+      //   key: "getName",
+      //   value: function getName() {
+      //     return this.name;
+      //   }
+      // }]);
+      // Object.setPrototypeOf(Dog.prototype, Animal.prototype);
+      // var dog1 = new Dog("dog1");
+      // //给整个家族继承父级
+      // console.log(dog1.constructor == Dog)
+      // dog1.sayHello();
+      // console.log(dog1.getName());
+
+      function Person(name,age){
+        this.name = name;
+        this.age = age;
+      }
+
+      Person.prototype.sayHello = function(){
+        console.log(`你好${this.name},年龄是:${this.age}`);
+      }
+
+      var p1 = new Person('张三',12);
+      p1.sayHello();
+
+      function Child(target,...args){
+        //第一步创建一个对象
+        var obj = {};
+        //第二步 将该对象的原型指向目标原型
+        obj.__proto__ = target.prototype;
+        //第三步 调用目标原型 该变目标原型的 this指向  指向该对象
+        let res  = target.apply(obj,args);
+        console.log(res)
+        return (res!=null && typeof res == 'object') ? res:obj;
+      }
+
+      var p2 = Child(Person,'李四',22)
+      console.log(p2.__proto__ == Person.prototype)
+      p2.sayHello();
+    </script>
+  </body>
+</html>
+
