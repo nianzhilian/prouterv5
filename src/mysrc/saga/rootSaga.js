@@ -29,7 +29,7 @@ function* taskSync(){
 function* syncTask(){
     //监听这个action类型
    let res = yield takeEvery(actionTypes.IS_LOGIN,taskSync);
-   console.log(res)
+   console.log('走这里返回的是一个任务对象',)
 }
 
 export default function*(){
