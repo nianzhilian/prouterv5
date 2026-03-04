@@ -1,5 +1,5 @@
 import React, { useState ,useRef,useEffect} from "react";
-import { BrowserRouter as Router, Route,Switch, Link,NavLink,withRouter } from 'react-router-dom'
+import { BrowserRouter as Router, Route,Switch, Link,NavLink,withRouter,useLocation,useHistory } from 'react-router-dom'
 import { ConnectedRouter } from "connected-react-router";
 import history from "./history";
 import { Login } from "./page/Login";
@@ -13,6 +13,12 @@ const customConfirm = (message) => {
   return window.confirm(message);
 };
 
+const customGetUserConfirmation = (message, callback) => {
+  // 这里可以替换为任意 UI 库弹窗（如 Antd Modal.confirm）
+  const isAllow = window.confirm(message || "是否确认跳转？");
+  callback(isAllow); // 核心：callback(true)允许跳转，callback(false)阻止跳转
+};
+
 const originalBlock = history.block;
 history.block = function (prompt) {
   console.log(prompt)
@@ -22,8 +28,8 @@ history.block = function (prompt) {
     (location, action) => {
       // 这里的逻辑等价于getUserConfirmation的作用
       const message = typeof prompt === 'function' ? prompt(location, action) : prompt;
-      // 自定义确认逻辑
-      return customConfirm(message || '是否确认跳转？');
+      console.log(message)
+      return message;
     }
   );
 };
@@ -162,6 +168,49 @@ class RouteGuard extends React.Component{
 //使用高阶组件包装一下 使其具有history对象
 RouteGuard = withRouter(RouteGuard);
 
+//路由守卫封装成组件
+
+function Rhelp(props){
+  const location = useLocation();
+  const history = useHistory();
+  console.log(location);
+  console.log(history)
+
+  useEffect(() => {
+    let unlisten = null;
+    let unblock = null;
+    unlisten = history.listen((newLocation,actionType)=>{
+      if(props.onPageChange) props.onPageChange(location,newLocation,actionType)
+    })
+    unblock = history.block((newLocation,action)=>{
+      let promptMsg = null;
+      if(props.onBeforeChange){
+        promptMsg = props.onBeforeChange(location,newLocation,action);
+      }else{
+        promptMsg = '是否要跳转吗，确定吗'
+      }
+      return promptMsg;
+    })
+    history.getUserConfirmation = customGetUserConfirmation;
+    return () => {
+      if (unlisten) unlisten();
+      if (unblock) unblock();
+    };
+  }, [history]);
+
+  return null;
+}
+
+function RouterGuard(props){
+  return (
+    <>
+    <Rhelp onBeforeChange={props.onBeforeChange} onPageChange={props.onPageChange} />
+    {props.children}
+    </>
+  )
+}
+
+
 function App(){
   return (
     <ConnectedRouter history={history}>
@@ -169,11 +218,16 @@ function App(){
         <Route path="/login" component={Login} />
         <Route path="/dashboard" component={Admin} />
       </Switch> */}
-      <RouteGuard onPageChange={(oldLocation,newLocation,action)=>{
+      <RouterGuard onBeforeChange={(oldLocation,newLocation,action)=>{
+        // console.log(`页面从${oldLocation.pathname}跳转到${newLocation.pathname}，跳转类型是${action}`);
+        // console.log('走路由跳转了拦截器了')
+        // cb(window.confirm(msg));
+        return `页面从${oldLocation.pathname}跳转到${newLocation.pathname}，跳转类型是${action}`
+      }} onPageChange={(oldLocation,newLocation,action)=>{
         console.log(`页面从${oldLocation.pathname}跳转到${newLocation.pathname}，跳转类型是${action}`);
       }}>
         <RouterConfig />
-      </RouteGuard>
+      </RouterGuard>
     </ConnectedRouter>
   )
 }
