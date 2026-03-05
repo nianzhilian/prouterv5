@@ -11,7 +11,6 @@ import CourseAdd from './course/CourseAdd'
 //Route 组件跟在哪个组件当中 或者是哪个位置 没关系 只要在Router组件当中 只有遇到就会进行路径匹配
 //如果路径匹配到了 就会渲染对应的组件
 export default function(props){
-    console.log(props)
     return (
         <Layout header={<Header />} aside={<Menu />} >
             {props.children}
